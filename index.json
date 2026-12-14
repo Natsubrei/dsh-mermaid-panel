@@ -37,16 +37,16 @@
         ]
       },
       "dist-tags": {
-        "latest": "0.1.6"
+        "latest": "0.1.7"
       },
       "versions": [
         {
-          "version": "0.1.6",
-          "publishTimestamp": 1795019395,
+          "version": "0.1.7",
+          "publishTimestamp": 1797252082,
           "source": {
             "type": "git",
             "url": "https://github.com/Natsubrei/dsh-mermaid-panel",
-            "commit": "7a2a13ddb0e7432a8dd13b2ca080a7f377cf3bf9"
+            "commit": "11e3060d9919cad5bcbfe602dbd95e1272925ee8"
           },
           "engines": {
             "dsh": "*"
