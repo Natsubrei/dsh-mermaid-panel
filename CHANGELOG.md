@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The READMEs are more concise and use a formal style; they include screenshots of the Sidebar page and the full-screen viewer, and keep developer detail in `CONTRIBUTING.md` and `AGENTS.md`.
+
 ## [0.1.7] - 2026-12-14
 
 ### Changed

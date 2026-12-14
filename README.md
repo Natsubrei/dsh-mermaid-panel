@@ -2,105 +2,100 @@
 
 [English](README.en.md) | 中文
 
-DeepSeek Harness 客户端插件，在右侧栏增加一页 **Mermaid**。它渲染你正在阅读的对话里的 Mermaid 图，不改动对话本身。
+`dsh-mermaid-panel` 是 DeepSeek Harness（DSH）的客户端插件。它在右侧栏中添加一个 Mermaid 页面，用于显示当前对话中的 Mermaid 图表。插件不修改对话记录，也不隐藏或替换其中的代码块。
 
-> 发布名是 `dsh-mermaid-panel`，不是 `dsh-mermaid`。包名 `dsh-mermaid` 属于 [MrmoLabs/dsh-mermaid](https://github.com/MrmoLabs/dsh-mermaid)。那个插件在聊天消息里面渲染图。两者可以同时安装。
+> **命名说明**：本项目的发布名为 `dsh-mermaid-panel`。`dsh-mermaid` 是 [MrmoLabs/dsh-mermaid](https://github.com/MrmoLabs/dsh-mermaid) 的包名；该插件在对话消息内渲染图表。两个插件可以同时安装。
 
-## 它做什么
+## 界面效果
 
-- 注册一个右侧栏页面类型（`mermaid`）和一个引导胶囊，右侧栏为空时把这一页列成入口。
-- 扫描已经渲染出来的对话，找出第一行声明了 Mermaid 图的代码块，并在本页自己的 React 树里渲染。
-- 每张卡片都按宽度适配并显示整张图，查看源码和复制都只需一次点击。
-- 配色变化时重新渲染。右侧栏自己的停靠、分栏，以及每个 Session 的标签页持久化，仍然照旧。
+![右侧栏中的 Mermaid 页面](https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/docs/images/sidebar.png)
 
-聊天里的代码块保持原样，所以复制或引用源码仍然可用。聊天的 DOM 变化可能让本页找不到图；对话记录不受影响。
+左侧为对话中的 Mermaid 源码，右侧为 Mermaid 页面渲染的图表。
 
-## 它故意不做的事
+![全屏查看器](https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/docs/images/fullscreen.png)
 
-- 它不修改 DeepSeek Harness，也不在对话记录里面渲染。页面注册走公开扩展点：`ctx.sidebarRightTabs`、`sidebar.right.pane.tab`，以及 `ctx.locale` / `ctx.slots` 服务。找图要读取聊天渲染出的 DOM，那不是公开 API，也是主要的兼容性风险。
+Mermaid 全屏查看器。
 
-## 它怎样找到图
+## 功能
 
-聊天把未知语言画成普通代码卡片，卡片上没有语言属性。本页因此读取第一行声明，接受：
-
-- `graph` 或 `flowchart`，后面跟一个方向（`TB`、`TD`、`BT`、`RL`、`LR`）；
-- 已知的图关键字，例如 `sequenceDiagram`、`classDiagram`、`stateDiagram`、`erDiagram`、`gantt`、`pie`、`journey`、`gitGraph`、`mindmap`、`timeline`、`xychart-beta` 或 `quadrantChart`；
-- 开头的空行、`%%` 注释，以及一块 YAML front matter。
-
-Mermaid 自己的解析器做最后判定。渲染失败的源码显示失败说明和源码，不显示图。
-
-## 查看
-
-卡片是适配后的预览。在卡片上滚动滚轮，滚的是这一页。预览不缩放，也不拖动，因为这样做会和页面滚动冲突。
-
-点击图或 **放大** 会全屏打开同一张图。这个视图是挂在 `document.body` 上的 portal，右侧栏的滚动容器裁不到它；在 DSH Desktop 中，它从原生标题栏下方开始。卡片消失后，视图不保留状态。
-
-- 滚轮绕指针缩放。顶栏有 **−**、**+**、百分比、**适应** 和 **关闭**。
-- 拖动用来平移。
-- `+` 和 `-` 从中心缩放（`=` 和 `_` 同理）。`0` 让图适应窗口。`Esc` 关闭这个视图。
+- 在右侧栏注册一个 `Mermaid` 页面类型，并在右侧栏为空时提供该页面的入口。
+- 扫描当前已渲染的对话，识别以 Mermaid 声明开头的代码块，并按其在对话中出现的顺序渲染图表；对话中没有图表时显示空状态。
+- 图表卡片按页面宽度适配，显示完整图表，并提供查看源码和复制操作。
+- 界面配色变化时重新渲染图表；右侧栏的停靠、分栏和按 Session 保存的标签页状态不受影响。
 
 ## 安装
 
-你需要一个带右侧栏的 DeepSeek Harness。下面的命令使用 `web` profile；DSH Desktop 使用 `desktop`。在 Web GUI 或 Desktop 中，**插件 → 添加插件** 也能安装 npm 包、发布附件或检出的目录。本插件没有声明最低 DSH 版本：`engines.dsh` 是 `*`。
+### 前置条件
 
-客户端插件在页面加载时进入页面。安装后强制刷新 Web GUI，或重新打开 DSH Desktop。只重启 host 不会更新已经打开的页面。
+需要带右侧栏的 DeepSeek Harness。本插件不声明最低 DSH 版本（`engines.dsh` 为 `*`）；本插件已在 DSH 0.3.0-rc.2 的 Web GUI 中验证。以下命令使用 `web` profile；DSH Desktop 使用 `desktop` profile。
+
+客户端插件在页面加载时载入。安装或更新后，需强制刷新 Web GUI，或重新打开 DSH Desktop。仅重启 host 不会更新已打开的页面。
+
+在 Web GUI 或 DSH Desktop 中，也可以通过 **插件 → 添加插件** 安装 npm 包或 GitHub Release 附件。
 
 ### 从插件索引安装
 
-本仓库发布一份 format 1 索引，地址是 `https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/index.json`。打开 **插件**，在 **实验性插件** 下打开 **自定义插件索引**，再到 **发现** 里选择 **添加索引源**，安装 **Mermaid 图表**。索引条目从钉住的 git commit 用 `git` 安装，不下载发布附件。
+本仓库发布一个 format 1 插件索引：
+
+`https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/index.json`
+
+打开插件页面，在 **实验性插件** 下启用 **自定义插件索引**，再在 **发现** 中选择 **添加索引源**，并安装 **Mermaid 图表**。索引条目通过 `git` 从固定的提交安装，不下载 Release 附件。
 
 ### 从 npm 安装
 
-npm 上的包名是 `dsh-mermaid-panel`。这种安装不克隆 git 仓库：
+npm 包名为 `dsh-mermaid-panel`。此方式不克隆 Git 仓库：
 
 ```sh
 dsh plugin --profile web add dsh-mermaid-panel
 ```
 
-这条命令跟随 `latest` 这个 dist-tag。要钉住一次发布，在包名后加上 `@`，再写上 `package.json` 里的 `version` 字段。
+该命令使用 `latest` dist-tag。如需固定版本，在包名后追加 `@` 和 `package.json` 中的 `version` 值。
 
-### 从 GitHub 发布页安装
+### 从 GitHub Release 安装
 
-每次发布上传一个名为 `dsh-mermaid-panel.tgz` 的附件，所以这个 URL 保持不变：
+每次发布会提供名为 `dsh-mermaid-panel.tgz` 的附件，其 URL 保持不变：
 
 ```sh
 dsh plugin --profile web add https://github.com/Natsubrei/dsh-mermaid-panel/releases/latest/download/dsh-mermaid-panel.tgz
 ```
 
-### 从检出的目录安装
+## 使用
 
-`client.js` 和 `client.mermaid.js` 已经提交，安装这个目录不需要构建。在仓库根目录运行：
+1. 打开右侧栏，选择 **Mermaid**。
+2. 图表卡片按页面宽度显示完整图表。在卡片上使用滚轮时，滚动的是页面；卡片本身不缩放或平移。
+3. 点击图表或 **Enlarge**（中文界面为“放大”）打开全屏查看器。在 DSH Desktop 中，查看器从原生标题栏下方开始。
+4. 全屏查看器支持以下操作：
+   - 以指针为中心使用滚轮缩放；
+   - 拖动以平移；
+   - 顶栏的 **−**、**+**、缩放百分比、**Fit**（适应）和 **Close**（关闭）；
+   - 键盘 `+`/`-` 或 `=`/`_` 从中心缩放，`0` 适应窗口，`Esc` 关闭。
 
-```sh
-dsh plugin --profile web add .
-```
+关闭全屏查看器后，缩放和平移状态不会保留。
 
-只有改了页面源码才需要构建：`pnpm install && pnpm run build`，然后用同一条命令重新安装。步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
+## 图表识别
 
-## 文件
+聊天界面将无法识别的语言显示为普通代码卡片，且卡片上没有语言属性。因此，插件读取代码块的声明行，支持以下形式：
 
-| 文件 | 作用 |
-| --- | --- |
-| `src/client.jsx` | 页面：页面类型、卡片、DOM 扫描和全屏视图。构建后写入 `client.js`。 |
-| `src/diagram-source.mjs` | 哪些源码是图、它们的键，以及一次扫描有没有变化。 |
-| `src/scan-scope.mjs` | 一批 mutation 是否可能改变图源码。 |
-| `src/viewport.mjs` | 适配比例、滚轮系数和缩放。 |
-| `src/render-policy.mjs` | 流式输出时保留已有图的规则，以及一次只渲染一张图的队列。 |
-| `client.js`、`client.mermaid.js` | 已提交的构建产物，Git 安装不需要构建。`client.mermaid.js` 是 3.5 MB 的引擎。 |
+- `graph` 或 `flowchart`，后接方向 `TB`、`TD`、`BT`、`RL` 或 `LR`；
+- Mermaid 图类型关键字，例如 `sequenceDiagram`、`classDiagram`、`stateDiagram`、`erDiagram`、`gantt`、`pie`、`journey`、`gitGraph`、`mindmap`、`timeline`、`xychart-beta` 或 `quadrantChart`；
+- 声明行之前的空行、`%%` 注释和 YAML front matter。
 
-## 怎样打开
+源码是否构成有效图表，最终由 Mermaid 解析器判定。无法渲染的源码会显示错误说明和源码，而不是图表。
 
-打开右侧栏，选择 **Mermaid**。这个页面类型贡献一个引导胶囊；没有别的页面类型提供引导胶囊时，右侧栏会直接打开本页，不显示引导页。这条触发规则属于右侧栏，不属于本插件。
+## 设计与限制
 
-## 限制
+- 插件不修改 DSH，也不在对话消息内渲染图表；图表仅在右侧栏的 Mermaid 页面中显示。对话中的代码块保持原样，因此复制、引用源码以及让模型回读源码都不受影响。
+- 页面注册使用公开扩展点：`ctx.sidebarRightTabs`、`sidebar.right.pane.tab`，以及 `ctx.locale` 和 `ctx.slots` 服务。图表来源通过读取对话已渲染的 DOM 获取；该 DOM 不属于公开 API，是主要的兼容性风险。如果聊天界面的代码块标记发生变化，在选择器更新前，页面可能显示空状态。
+- 仅包含聊天界面已挂载的内容；虚拟化或折叠的历史记录不会出现在 Mermaid 页面中。
+- Mermaid 引擎是约 3.5 MB 的独立文件，在每个页面加载后首次出现图表时下载一次。
+- 除用户已缩放或平移的情况外，全屏查看器会在图表更新时重新适配。
 
-- 本页读取屏幕上那次对话的 DOM。聊天的代码卡片标记一变，选择器更新之前，本页可能显示空状态。
-- 源码只从聊天已经挂载的内容读取。聊天还没渲染的历史（虚拟化的和折叠的）不包括在内。
-- 引擎是一个 3.5 MB 的分块。每次页面加载后，第一张图出现时下载一次。
-- 全屏视图会在图变化时重新适配，除非你已经缩放或拖动过。
+## 开发
+
+文件职责见 [AGENTS.md](AGENTS.md)，本地开发、构建、测试和发布步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 项目
 
-维护者是 [Natsubrei](https://github.com/Natsubrei)。问题和缺陷发到 [Issues](https://github.com/Natsubrei/dsh-mermaid-panel/issues)。漏洞报告不要发到公开的问题列表；见 [SECURITY.md](SECURITY.md)。
+维护者：[Natsubrei](https://github.com/Natsubrei)。问题和缺陷请提交至 [Issues](https://github.com/Natsubrei/dsh-mermaid-panel/issues)。漏洞报告请遵循 [SECURITY.md](SECURITY.md) 的说明，不要提交到公开的问题列表。
 
-[贡献](CONTRIBUTING.md) · [变更记录](CHANGELOG.md) · [行为准则](CODE_OF_CONDUCT.md) · [许可证](LICENSE)（MIT）
+[贡献指南](CONTRIBUTING.md) · [变更记录](CHANGELOG.md) · [行为准则](CODE_OF_CONDUCT.md) · [许可证](LICENSE)（MIT）

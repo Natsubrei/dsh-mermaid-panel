@@ -107,6 +107,9 @@ describe the same code.
 - Internal ids are keys, not names: the tab id `dsh-mermaid/mermaid`, the locale
   namespace `mermaid`, and the `dsh-mermaid-*` class names survive a package
   rename. Changing the tab id only resets an open Sidebar tab.
+- The Sidebar's guide seeding is upstream behavior: when no other page type
+  provides a guide entry, the Sidebar opens this page directly instead of the
+  guide page. This plugin contributes only its own entry.
 - The page reads the DOM the chat has mounted. When "no diagrams" is reported,
   check the code-card selectors in `src/client.jsx` before any plugin code: chat
   markup changes first, and the page's empty state is the symptom.

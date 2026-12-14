@@ -2,107 +2,100 @@
 
 English | [中文](README.md)
 
-A DeepSeek Harness client plugin that adds a **Mermaid** page to the right Sidebar. It renders the Mermaid diagrams in the conversation you are reading, without touching the conversation itself.
+`dsh-mermaid-panel` is a client plugin for DeepSeek Harness (DSH). It adds a Mermaid page to the right Sidebar and displays the Mermaid diagrams in the current conversation. The plugin does not modify the conversation transcript, and it does not hide or replace its code blocks.
 
-> Published as `dsh-mermaid-panel`, not `dsh-mermaid`: that package name belongs to
-> [MrmoLabs/dsh-mermaid](https://github.com/MrmoLabs/dsh-mermaid), which renders
-> diagrams inline in the chat instead. The two can be installed side by side.
+> **Package name**: This project is published as `dsh-mermaid-panel`. `dsh-mermaid` belongs to [MrmoLabs/dsh-mermaid](https://github.com/MrmoLabs/dsh-mermaid), which renders diagrams inline in the conversation. The two plugins can be installed together.
 
-## What it does
+## Screenshots
 
-- Registers one right-Sidebar page type (`mermaid`) and a guide capsule, so an empty Sidebar offers it as a door.
-- Scans the rendered conversation for code blocks whose first line declares a Mermaid diagram, and renders them in the page's own React tree.
-- Each card shows the diagram fitted and whole, with its source and copy one click away.
-- Re-renders when the palette changes; the Sidebar's own docking, splitting, and per-Session tab persistence still apply.
+![Mermaid page in the right Sidebar](https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/docs/images/sidebar.png)
 
-The chat's code block stays as written, so copying or quoting the source still works. A change to the chat's DOM can make this page miss diagrams; it does not change the transcript.
+The conversation's Mermaid source is on the left; the diagram rendered by the Mermaid page is on the right.
 
-## What it deliberately does not do
+![Full-screen viewer](https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/docs/images/fullscreen.png)
 
-- It does not modify DeepSeek Harness or render inline in the transcript. Page registration uses public extension points: `ctx.sidebarRightTabs`, `sidebar.right.pane.tab`, and the `ctx.locale` / `ctx.slots` services. Finding diagrams reads the chat's rendered DOM, which is not a public API and is the main compatibility risk.
+The Mermaid full-screen viewer.
 
-## How it finds diagrams
+## Features
 
-The chat renders an unknown language as a plain code card with no language attribute, so the page reads the first declaration line and accepts:
+- Registers a `Mermaid` page type in the right Sidebar and provides a guide entry for that page when the Sidebar is empty.
+- Scans the rendered conversation for code blocks that begin with a Mermaid declaration and renders them as diagrams in conversation order; shows an empty state when there are no diagrams.
+- Fits each diagram to the width of its card, shows the whole diagram, and provides controls to view and copy the source.
+- Renders diagrams again when the interface palette changes. The Sidebar's docking, splitting, and per-Session tab state remain unchanged.
 
-- `graph` / `flowchart` followed by a direction (`TB`, `TD`, `BT`, `RL`, `LR`);
-- a known diagram keyword such as `sequenceDiagram`, `classDiagram`, `stateDiagram`, `erDiagram`, `gantt`, `pie`, `journey`, `gitGraph`, `mindmap`, `timeline`, `xychart-beta`, or `quadrantChart`;
-- leading blank lines, `%%` comments, and a YAML front-matter block.
+## Installation
 
-Mermaid's own parser is the final word: a source that fails to render shows the failure notice and its source instead of a diagram.
+### Requirements
 
-## Viewing
+A DeepSeek Harness build with the right Sidebar is required. The plugin declares no minimum DSH version (`engines.dsh` is `*`); the plugin has been verified in the Web GUI of DSH 0.3.0-rc.2. The commands below use the `web` profile. For DSH Desktop, use the `desktop` profile.
 
-The card is a fitted preview. A wheel over the card scrolls the page; the preview does not zoom or pan, because doing so would conflict with page scrolling.
+Client plugins load with the page. After installation or an update, reload the Web GUI with a hard refresh, or reopen DSH Desktop. Restarting only the host does not update an open page.
 
-Click the diagram or **Enlarge** to open the full-screen view. It is a portal on `document.body`, so the Sidebar's scroll container cannot clip it; on DSH Desktop it starts below the native title bar. The view keeps no state once the card is gone.
-
-- The wheel zooms around the pointer. **−**, **+**, the percentage, **Fit**, and **Close** sit in the top bar.
-- Dragging pans.
-- `+` and `-` zoom from the center (`=` and `_` do the same). `0` fits the diagram to the window. `Esc` closes the view.
-
-## Install
-
-You need DeepSeek Harness with the right Sidebar. The commands use the `web` profile; use `desktop` for DSH Desktop. In the Web GUI or Desktop, **Plugins → Add plugin** accepts the npm package, the release tarball, or a checkout directory. No minimum DSH version is declared: `engines.dsh` is `*`.
-
-Client plugins load with the page. After installing, hard-refresh the Web GUI or reopen DSH Desktop. Restarting only the host does not update an already open page.
+In the Web GUI or DSH Desktop, npm packages or GitHub Release assets can also be installed through **Plugins → Add plugin**.
 
 ### From the plugin index
 
-The repository publishes a format 1 index at `https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/index.json`. Turn on **Custom plugin indexes** under **Plugins → Experimental plugins**, then open **Discover**, choose **Add index source**, and install **Mermaid diagrams**. The index entry installs from a pinned git commit with `git`, not the release asset.
+The repository publishes a format 1 plugin index:
+
+`https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/index.json`
+
+Open **Plugins**, enable **Custom plugin indexes** under **Experimental plugins**, then open **Discover**, choose **Add index source**, and install **Mermaid diagrams**. The index entry installs from a pinned commit through `git`; it does not download the Release asset.
 
 ### From npm
 
-The npm package is `dsh-mermaid-panel`. Installing it does not clone the repository:
+The npm package is `dsh-mermaid-panel`. This method does not clone the Git repository:
 
 ```sh
 dsh plugin --profile web add dsh-mermaid-panel
 ```
 
-That follows the `latest` dist-tag. To pin a release, append `@` and the `version` field from `package.json`.
+The command uses the `latest` dist-tag. To pin a version, append `@` and the `version` value from `package.json` to the package name.
 
-### From the GitHub release
+### From the GitHub Release
 
-Each release uploads one asset named `dsh-mermaid-panel.tgz`, so this URL stays stable:
+Each release provides an asset named `dsh-mermaid-panel.tgz` at a stable URL:
 
 ```sh
 dsh plugin --profile web add https://github.com/Natsubrei/dsh-mermaid-panel/releases/latest/download/dsh-mermaid-panel.tgz
 ```
 
-### From a checkout
+## Usage
 
-`client.js` and `client.mermaid.js` are committed, so installing the checkout needs no build. From the repository root:
+1. Open the right Sidebar and choose **Mermaid**.
+2. Each card displays the whole diagram at the width of the page. A wheel over a card scrolls the Sidebar page; the card itself does not zoom or pan.
+3. Click a diagram or **Enlarge** to open the full-screen viewer. On DSH Desktop, it starts below the native title bar.
+4. The full-screen viewer supports the following operations:
+   - wheel zoom around the pointer;
+   - drag to pan;
+   - the **−**, **+**, zoom percentage, **Fit**, and **Close** controls in the top bar;
+   - `+`/`-` or `=`/`_` to zoom from the center, `0` to fit the window, and `Esc` to close.
 
-```sh
-dsh plugin --profile web add .
-```
+Closing the full-screen viewer does not retain its zoom and pan state.
 
-Build only after source changes: `pnpm install && pnpm run build`, then install the directory again. See [CONTRIBUTING.md](CONTRIBUTING.md).
+## Diagram detection
 
-## Layout
+The chat interface displays an unrecognized language as an ordinary code card with no language attribute. The plugin therefore reads the declaration line of a code block and accepts the following forms:
 
-| File | Role |
-| --- | --- |
-| `src/client.jsx` | The page: page type, cards, DOM scan, and full-screen view. Built into `client.js`. |
-| `src/diagram-source.mjs` | Which sources are diagrams, their keys, and whether a scan changed. |
-| `src/scan-scope.mjs` | Whether a mutation batch can change the sources. |
-| `src/viewport.mjs` | Fit ratio, wheel factor, and zoom. |
-| `src/render-policy.mjs` | Streaming keep rule and the one-at-a-time render queue. |
-| `client.js`, `client.mermaid.js` | Committed build artifacts; a Git install needs no build. `client.mermaid.js` is the 3.5 MB engine. |
+- `graph` or `flowchart` followed by a direction: `TB`, `TD`, `BT`, `RL`, or `LR`;
+- a Mermaid diagram keyword, such as `sequenceDiagram`, `classDiagram`, `stateDiagram`, `erDiagram`, `gantt`, `pie`, `journey`, `gitGraph`, `mindmap`, `timeline`, `xychart-beta`, or `quadrantChart`;
+- blank lines, `%%` comments, and YAML front matter before the declaration line.
 
-## How to reach it
+Mermaid's parser determines whether a diagram is valid. A source that cannot be rendered shows the error notice and its source instead of a diagram.
 
-Open the right Sidebar and pick **Mermaid**. The page type contributes one guide capsule; if no other page type contributes one, the Sidebar opens this page directly instead of the guide page. That seeding rule belongs to the Sidebar, not this plugin.
+## Design and limitations
 
-## Limits
+- The plugin does not modify DSH and does not render diagrams inline in the conversation; diagrams appear only on the Mermaid page in the right Sidebar. The code blocks in the conversation remain unchanged, so copying, quoting, and reading the source back remain unaffected.
+- Page registration uses public extension points: `ctx.sidebarRightTabs`, `sidebar.right.pane.tab`, and the `ctx.locale` and `ctx.slots` services. The diagram source is read from the rendered DOM of the conversation; this DOM is not a public API and is the main compatibility risk. If the chat's code-block markup changes, the page can show an empty state until the selectors are updated.
+- Only content mounted by the chat is included. History that is virtualized or collapsed does not appear on the Mermaid page.
+- The Mermaid engine is a separate file of about 3.5 MB, downloaded once per page load when the first diagram appears.
+- Unless the user has zoomed or panned, the full-screen viewer fits the diagram again when it changes.
 
-- The page reads the DOM of the conversation that is on screen. If the chat's code-card markup changes, the page may show its empty state until the selectors are updated.
-- Sources are read from what the chat has mounted, so history the chat has not rendered yet (virtualized or collapsed) is not included.
-- The engine is a 3.5 MB chunk, downloaded once per page load when the first diagram appears.
-- The full-screen view refits a diagram that changes while it is open unless you have already zoomed or panned.
+## Development
+
+File roles are in [AGENTS.md](AGENTS.md); local development, build, test, and release steps are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Project
 
-Maintainer: [Natsubrei](https://github.com/Natsubrei). Questions and bugs go to [Issues](https://github.com/Natsubrei/dsh-mermaid-panel/issues). Vulnerability reports stay off the public issue list; see [SECURITY.md](SECURITY.md).
+Maintainer: [Natsubrei](https://github.com/Natsubrei). Submit questions and bug reports to [Issues](https://github.com/Natsubrei/dsh-mermaid-panel/issues). For vulnerability reports, follow [SECURITY.md](SECURITY.md); do not post them to the public issue list.
 
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [License](LICENSE) (MIT)

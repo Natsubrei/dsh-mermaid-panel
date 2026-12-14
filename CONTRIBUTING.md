@@ -1,6 +1,6 @@
 # Contributing
 
-Source lives in `src/`. `client.js` and `client.mermaid.js` are build output; change them by running `pnpm run build`, never by editing them by hand.
+Source lives in `src/`. `client.js` and `client.mermaid.js` are build output; change them by running `pnpm run build`, never by editing them by hand. Both artifacts are committed, so a checkout installs without a build; build again only after changing the source.
 
 ## Change the page
 
