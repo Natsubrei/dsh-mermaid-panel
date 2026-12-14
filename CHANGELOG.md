@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-14
+
 ### Changed
 
 - The READMEs are more concise and use a formal style; they include screenshots of the Sidebar page and the full-screen viewer, and keep developer detail in `CONTRIBUTING.md` and `AGENTS.md`.
@@ -72,7 +74,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - First installable build, published as `dsh-mermaid`, with `client.js` and `client.mermaid.js` committed so a Git install needs no build.
 
-[Unreleased]: https://github.com/Natsubrei/dsh-mermaid-panel/compare/v0.1.7...HEAD
+[Unreleased]: https://github.com/Natsubrei/dsh-mermaid-panel/compare/v0.1.8...HEAD
+[0.1.8]: https://github.com/Natsubrei/dsh-mermaid-panel/compare/v0.1.7...v0.1.8
 [0.1.7]: https://github.com/Natsubrei/dsh-mermaid-panel/compare/v0.1.6...v0.1.7
 [0.1.6]: https://github.com/Natsubrei/dsh-mermaid-panel/compare/v0.1.5...v0.1.6
 [0.1.5]: https://github.com/Natsubrei/dsh-mermaid-panel/compare/v0.1.4...v0.1.5
