@@ -97,12 +97,22 @@ const CSS = `
   font: 11px/18px var(--dsw-font-family);
 }
 .dsh-mermaid-empty {
-  margin: 24px 6px;
-  color: var(--dsw-alias-label-tertiary);
-  font: 12px/20px var(--dsw-font-family);
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  color: var(--dsw-alias-label-secondary);
+  font: var(--dsw-font-xs-13);
   text-align: center;
 }
+.dsh-mermaid-empty p { margin: 0; }
+.dsh-mermaid-empty-mark { opacity: 0.65; }
 .dsh-mermaid-card {
+  box-sizing: border-box;
+  border: 0.5px solid var(--dsw-alias-border-l2);
   border-radius: var(--dsw-radius-lg);
   background: var(--dsw-alias-markdown-code-block);
   overflow: hidden;
@@ -145,9 +155,12 @@ const CSS = `
 }
 .dsh-mermaid-body { padding: 2px 12px 14px; }
 /* The card shows the diagram fitted and whole; zooming and panning belong to
-   the full-screen viewer, one click away. */
+   the full-screen viewer, one click away. A diagram narrower than the card
+   stays centered instead of hugging the left edge. */
 .dsh-mermaid-static {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   padding: 0;
   border: 0;
@@ -155,7 +168,6 @@ const CSS = `
   background: none;
   color: inherit;
   cursor: zoom-in;
-  text-align: left;
 }
 .dsh-mermaid-static svg { display: block; max-width: 100%; height: auto; }
 .dsh-mermaid-static text { user-select: none; -webkit-user-select: none; }
@@ -184,7 +196,9 @@ const CSS = `
 .dsh-mermaid-viewer {
   position: fixed;
   z-index: 1100;
-  inset: 0;
+  /* Desktop places its native caption above web content; start below it like
+     the host's full-window overlays so the viewer's controls stay reachable. */
+  inset: var(--dsh-frame-chrome-top, 0px) 0 0;
   color: var(--dsw-alias-label-primary);
   background: var(--dsw-alias-bg-base);
   background: color-mix(in srgb, var(--dsw-alias-bg-base) 92%, transparent);
@@ -701,7 +715,7 @@ function DiagramCard({ source, loadMermaid, t }) {
       <div className="dsh-mermaid-card-head">
         <span className="dsh-mermaid-label">{t('title')}</span>
         <div className="dsh-mermaid-actions">
-          {drawn !== undefined && (
+          {showDiagram && (
             <button type="button" className="dsh-mermaid-button" onClick={() => { setExpanded(true) }}>{t('zoom')}</button>
           )}
           {drawn !== undefined && (
@@ -740,7 +754,12 @@ function MermaidPane({ t, useTabInfo, loadMermaid }) {
   return (
     <div className="dsh-mermaid-pane" data-mermaid-pane="">
       {blocks.length === 0
-        ? <p className="dsh-mermaid-empty" data-mermaid-empty={mounted ? 'idle' : 'absent'}>{mounted ? t('idle') : t('absent')}</p>
+        ? (
+          <div className="dsh-mermaid-empty" data-mermaid-empty={mounted ? 'idle' : 'absent'}>
+            <MermaidGlyph size={48} className="dsh-mermaid-empty-mark" />
+            <p>{mounted ? t('idle') : t('absent')}</p>
+          </div>
+        )
         : (
           <>
             {blocks.length > 1 && <div className="dsh-mermaid-count">{t('count', { count: blocks.length })}</div>}
