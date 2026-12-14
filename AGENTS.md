@@ -11,7 +11,9 @@ inside the messages instead; both install together.
 ## Map
 
 - `src/client.jsx` — the page: DOM scan, cards, and the full-screen viewer.
-  The source. `client.js` is its build output, never the place to edit.
+  The source. `client.js` is its build output, never the place to edit. An open
+  page observes the document and debounces rescans to about one every 240 ms
+  while a turn streams.
 - `src/diagram-source.mjs` — which sources are diagrams, their keys, and whether
   a scan changed. `src/scan-scope.mjs` — whether a mutation batch can change the
   sources. `src/viewport.mjs` — fit ratio, wheel factor, and zoom.
@@ -29,16 +31,18 @@ inside the messages instead; both install together.
 1. Edit the module that owns the behavior: `src/client.jsx` for the page,
    `src/diagram-source.mjs`, `src/scan-scope.mjs`, `src/viewport.mjs`, or
    `src/render-policy.mjs` for the rules those tests call.
-2. `pnpm run build`, then `grep -m1 '  id: "' client.js`: it must equal the
-   `package.json` name, because that name is also the engine chunk's id
+2. `pnpm test`, then `pnpm run build`. Check the id with
+   `grep -m1 '  id: "' client.js`: it must equal the `package.json` name, because
+   that name is also the engine chunk's id
    (`dsh-mermaid-panel/client.mermaid.js`) that `require.async` resolves. The
    lockfile is `pnpm-lock.yaml`; `pnpm install` first when `esbuild` is absent.
 3. `node --check client.js` — a bundle that does not parse is otherwise only
    visible in the GUI.
-4. Install this directory into a scratch profile
-   (`plugin_manager install_bundle <dir>`) and hard-refresh the Web GUI. Client
-   plugins reach the page at load, so a refresh applies them and a host restart
-   does not.
+4. Install this directory into the profile you are testing
+   (`plugin_manager` `install_bundle <dir>` inside a session, or
+   `dsh plugin --profile <name> add .` outside one) and hard-refresh the Web GUI
+   or reopen DSH Desktop. Client plugins reach the page at load, so a refresh
+   applies them and a host restart does not.
 
 `pnpm test` covers the scan, the mutation scope, the fit ratio, and the render
 queue. Step 4 is still the test of the page. Mermaid's own parser is the final word, so a
@@ -50,7 +54,8 @@ The market entry pins a commit, so the tag, the tarball, and the index must all
 describe the same code.
 
 1. Bump `version` in `package.json`, `pnpm run build`, commit the bump with both
-   artifacts (`Release <version>`). `<version>` is that field after the bump.
+   artifacts (`chore(release): <version>`). `<version>` is that field after the
+   bump.
 2. `git tag v<version> && git push origin main --tags`.
 3. Pack outside the tree under an unversioned name, then publish the release:
 
@@ -67,8 +72,8 @@ describe the same code.
    filename.
 4. `pnpm run market` on the tagged commit — it refuses when `client.js`'s module id
    disagrees with the package name — then commit `index.json` alone
-   (`Publish the <version> market index`) and push. It pins the tagged commit, never
-   the index commit, so regenerate only when the artifacts move.
+   (`chore(market): <version>`) and push. It pins the tagged commit, never the
+   index commit, so regenerate only when the artifacts move.
    `MARKET_COMMIT=<sha> MARKET_TIMESTAMP=<unix>` covers generating it first.
    A correction to the generated title or description, with no artifact change,
    uses those two variables copied from the current `index.json`, so the pinned
@@ -89,8 +94,8 @@ describe the same code.
   and its `repository` points back here.
 - Market index:
   `https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/index.json`
-  — added in Plugins → Discover → Add index, with Discover's **Custom plugin
-  markets** switch on first.
+  — added in Plugins → Discover → Add index source, with **Custom plugin
+  indexes** switched on under **Experimental plugins** first.
 - awesome-dsh-plugin entry: `data/plugins/Natsubrei__dsh-mermaid-panel.yml`. Its
   `url`, `name`, and `tarball` track the repository name and the release asset, so
   a rename is an edit in that repository's pull request.
@@ -111,3 +116,6 @@ describe the same code.
   this build writes (`mermaid` included), so loading it leaves the page as it
   found it. A mermaid upgrade that reshapes that footer fails the build
   loudly; `KEYS` in `build.mjs` is the set to re-check after one.
+- The full-screen viewer is a portal on `document.body`. Its fixed overlay starts
+  at `var(--dsh-frame-chrome-top, 0px)`, not `0`, so DSH Desktop's native title
+  bar stays uncovered; otherwise the viewer's top-bar controls sit under it.

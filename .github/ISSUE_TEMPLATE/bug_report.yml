@@ -7,8 +7,8 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: DeepSeek Harness version, and the plugin version from package.json or the install you used.
-      placeholder: dsh …, dsh-mermaid-panel 0.1.4
+      description: DeepSeek Harness and plugin versions, and whether this is the Web GUI or DSH Desktop.
+      placeholder: dsh <version>, dsh-mermaid-panel <version>, Web GUI
     validations:
       required: true
   - type: textarea
