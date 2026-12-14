@@ -1,108 +1,106 @@
 # dsh-mermaid-panel
 
-English | [中文](README.zh.md)
+[English](README.en.md) | 中文
 
-A DeepSeek Harness client plugin that adds a **Mermaid** page to the right Sidebar. It renders the Mermaid diagrams in the conversation you are reading, without touching the conversation itself.
+DeepSeek Harness 客户端插件，在右侧栏增加一页 **Mermaid**。它渲染你正在阅读的对话里的 Mermaid 图，不改动对话本身。
 
-> Published as `dsh-mermaid-panel`, not `dsh-mermaid`: that package name belongs to
-> [MrmoLabs/dsh-mermaid](https://github.com/MrmoLabs/dsh-mermaid), which renders
-> diagrams inline in the chat instead. The two can be installed side by side.
+> 发布名是 `dsh-mermaid-panel`，不是 `dsh-mermaid`。包名 `dsh-mermaid` 属于 [MrmoLabs/dsh-mermaid](https://github.com/MrmoLabs/dsh-mermaid)。那个插件在聊天消息里面渲染图。两者可以同时安装。
 
-## What it does
+## 它做什么
 
-- Registers one right-Sidebar page type (`mermaid`) and a guide capsule, so an empty Sidebar offers it as a door.
-- Scans the rendered conversation for code blocks whose first line declares a Mermaid diagram, and renders them in the page's own React tree.
-- Each card shows the diagram fitted and whole, with its source and copy one click away.
-- Re-renders when the palette changes; the Sidebar's own docking, splitting, and per-Session tab persistence still apply.
+- 注册一个右侧栏页面类型（`mermaid`）和一个引导胶囊，右侧栏为空时把这一页列成入口。
+- 扫描已经渲染出来的对话，找出第一行声明了 Mermaid 图的代码块，并在本页自己的 React 树里渲染。
+- 每张卡片都按宽度适配并显示整张图，查看源码和复制都只需一次点击。
+- 配色变化时重新渲染。右侧栏自己的停靠、分栏，以及每个 Session 的标签页持久化，仍然照旧。
 
-The chat's code block stays as written, so copying or quoting the source still works. A change to the chat's DOM can make this page miss diagrams; it does not change the transcript.
+聊天里的代码块保持原样，所以复制或引用源码仍然可用。聊天的 DOM 变化可能让本页找不到图；对话记录不受影响。
 
-## What it deliberately does not do
+## 它故意不做的事
 
-- It does not modify DeepSeek Harness or render inline in the transcript. Page registration uses public extension points: `ctx.sidebarRightTabs`, `sidebar.right.pane.tab`, and the `ctx.locale` / `ctx.slots` services. Finding diagrams reads the chat's rendered DOM, which is not a public API and is the main compatibility risk.
+- 它不修改 DeepSeek Harness，也不在对话记录里面渲染。页面注册走公开扩展点：`ctx.sidebarRightTabs`、`sidebar.right.pane.tab`，以及 `ctx.locale` / `ctx.slots` 服务。找图要读取聊天渲染出的 DOM，那不是公开 API，也是主要的兼容性风险。
 
-## How it finds diagrams
+## 它怎样找到图
 
-The chat renders an unknown language as a plain code card with no language attribute, so the page reads the first declaration line and accepts:
+聊天把未知语言画成普通代码卡片，卡片上没有语言属性。本页因此读取第一行声明，接受：
 
-- `graph` / `flowchart` followed by a direction (`TB`, `TD`, `BT`, `RL`, `LR`);
-- a known diagram keyword such as `sequenceDiagram`, `classDiagram`, `stateDiagram`, `erDiagram`, `gantt`, `pie`, `journey`, `gitGraph`, `mindmap`, `timeline`, `xychart-beta`, or `quadrantChart`;
-- leading blank lines, `%%` comments, and a YAML front-matter block.
+- `graph` 或 `flowchart`，后面跟一个方向（`TB`、`TD`、`BT`、`RL`、`LR`）；
+- 已知的图关键字，例如 `sequenceDiagram`、`classDiagram`、`stateDiagram`、`erDiagram`、`gantt`、`pie`、`journey`、`gitGraph`、`mindmap`、`timeline`、`xychart-beta` 或 `quadrantChart`；
+- 开头的空行、`%%` 注释，以及一块 YAML front matter。
 
-Mermaid's own parser is the final word: a source that fails to render shows the failure notice and its source instead of a diagram.
+Mermaid 自己的解析器做最后判定。渲染失败的源码显示失败说明和源码，不显示图。
 
-## Viewing
+## 查看
 
-The card is a fitted preview. A wheel over the card scrolls the page; the preview does not zoom or pan, because doing so would conflict with page scrolling.
+卡片是适配后的预览。在卡片上滚动滚轮，滚的是这一页。预览不缩放，也不拖动，因为这样做会和页面滚动冲突。
 
-Click the diagram or **Enlarge** to open the full-screen view. It is a portal on `document.body`, so the Sidebar's scroll container cannot clip it; on DSH Desktop it starts below the native title bar. The view keeps no state once the card is gone.
+点击图或 **放大** 会全屏打开同一张图。这个视图是挂在 `document.body` 上的 portal，右侧栏的滚动容器裁不到它；在 DSH Desktop 中，它从原生标题栏下方开始。卡片消失后，视图不保留状态。
 
-- The wheel zooms around the pointer. **−**, **+**, the percentage, **Fit**, and **Close** sit in the top bar.
-- Dragging pans.
-- `+` and `-` zoom from the center (`=` and `_` do the same). `0` fits the diagram to the window. `Esc` closes the view.
+- 滚轮绕指针缩放。顶栏有 **−**、**+**、百分比、**适应** 和 **关闭**。
+- 拖动用来平移。
+- `+` 和 `-` 从中心缩放（`=` 和 `_` 同理）。`0` 让图适应窗口。`Esc` 关闭这个视图。
 
-## Install
+## 安装
 
-You need DeepSeek Harness with the right Sidebar. The commands use the `web` profile; use `desktop` for DSH Desktop. In the Web GUI or Desktop, **Plugins → Add plugin** accepts the npm package, the release tarball, or a checkout directory. No minimum DSH version is declared: `engines.dsh` is `*`.
+你需要一个带右侧栏的 DeepSeek Harness。下面的命令使用 `web` profile；DSH Desktop 使用 `desktop`。在 Web GUI 或 Desktop 中，**插件 → 添加插件** 也能安装 npm 包、发布附件或检出的目录。本插件没有声明最低 DSH 版本：`engines.dsh` 是 `*`。
 
-Client plugins load with the page. After installing, hard-refresh the Web GUI or reopen DSH Desktop. Restarting only the host does not update an already open page.
+客户端插件在页面加载时进入页面。安装后强制刷新 Web GUI，或重新打开 DSH Desktop。只重启 host 不会更新已经打开的页面。
 
-### From the plugin index
+### 从插件索引安装
 
-The repository publishes a format 1 index at `https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/index.json`. Turn on **Custom plugin indexes** under **Plugins → Experimental plugins**, then open **Discover**, choose **Add index source**, and install **Mermaid diagrams**. The index entry installs from a pinned git commit with `git`, not the release asset.
+本仓库发布一份 format 1 索引，地址是 `https://raw.githubusercontent.com/Natsubrei/dsh-mermaid-panel/main/index.json`。打开 **插件**，在 **实验性插件** 下打开 **自定义插件索引**，再到 **发现** 里选择 **添加索引源**，安装 **Mermaid 图表**。索引条目从钉住的 git commit 用 `git` 安装，不下载发布附件。
 
-### From npm
+### 从 npm 安装
 
-The npm package is `dsh-mermaid-panel`. Installing it does not clone the repository:
+npm 上的包名是 `dsh-mermaid-panel`。这种安装不克隆 git 仓库：
 
 ```sh
 dsh plugin --profile web add dsh-mermaid-panel
 ```
 
-That follows the `latest` dist-tag. To pin a release, append `@` and the `version` field from `package.json`.
+这条命令跟随 `latest` 这个 dist-tag。要钉住一次发布，在包名后加上 `@`，再写上 `package.json` 里的 `version` 字段。
 
-### From the GitHub release
+### 从 GitHub 发布页安装
 
-Each release uploads one asset named `dsh-mermaid-panel.tgz`, so this URL stays stable:
+每次发布上传一个名为 `dsh-mermaid-panel.tgz` 的附件，所以这个 URL 保持不变：
 
 ```sh
 dsh plugin --profile web add https://github.com/Natsubrei/dsh-mermaid-panel/releases/latest/download/dsh-mermaid-panel.tgz
 ```
 
-### From a checkout
+### 从检出的目录安装
 
-`client.js` and `client.mermaid.js` are committed, so installing the checkout needs no build. From the repository root:
+`client.js` 和 `client.mermaid.js` 已经提交，安装这个目录不需要构建。在仓库根目录运行：
 
 ```sh
 dsh plugin --profile web add .
 ```
 
-Build only after source changes: `pnpm install && pnpm run build`, then install the directory again. See [CONTRIBUTING.md](CONTRIBUTING.md).
+只有改了页面源码才需要构建：`pnpm install && pnpm run build`，然后用同一条命令重新安装。步骤见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## Layout
+## 文件
 
-| File | Role |
+| 文件 | 作用 |
 | --- | --- |
-| `src/client.jsx` | The page: page type, cards, DOM scan, and full-screen view. Built into `client.js`. |
-| `src/diagram-source.mjs` | Which sources are diagrams, their keys, and whether a scan changed. |
-| `src/scan-scope.mjs` | Whether a mutation batch can change the sources. |
-| `src/viewport.mjs` | Fit ratio, wheel factor, and zoom. |
-| `src/render-policy.mjs` | Streaming keep rule and the one-at-a-time render queue. |
-| `client.js`, `client.mermaid.js` | Committed build artifacts; a Git install needs no build. `client.mermaid.js` is the 3.5 MB engine. |
+| `src/client.jsx` | 页面：页面类型、卡片、DOM 扫描和全屏视图。构建后写入 `client.js`。 |
+| `src/diagram-source.mjs` | 哪些源码是图、它们的键，以及一次扫描有没有变化。 |
+| `src/scan-scope.mjs` | 一批 mutation 是否可能改变图源码。 |
+| `src/viewport.mjs` | 适配比例、滚轮系数和缩放。 |
+| `src/render-policy.mjs` | 流式输出时保留已有图的规则，以及一次只渲染一张图的队列。 |
+| `client.js`、`client.mermaid.js` | 已提交的构建产物，Git 安装不需要构建。`client.mermaid.js` 是 3.5 MB 的引擎。 |
 
-## How to reach it
+## 怎样打开
 
-Open the right Sidebar and pick **Mermaid**. The page type contributes one guide capsule; if no other page type contributes one, the Sidebar opens this page directly instead of the guide page. That seeding rule belongs to the Sidebar, not this plugin.
+打开右侧栏，选择 **Mermaid**。这个页面类型贡献一个引导胶囊；没有别的页面类型提供引导胶囊时，右侧栏会直接打开本页，不显示引导页。这条触发规则属于右侧栏，不属于本插件。
 
-## Limits
+## 限制
 
-- The page reads the DOM of the conversation that is on screen. If the chat's code-card markup changes, the page may show its empty state until the selectors are updated.
-- Sources are read from what the chat has mounted, so history the chat has not rendered yet (virtualized or collapsed) is not included.
-- The engine is a 3.5 MB chunk, downloaded once per page load when the first diagram appears.
-- The full-screen view refits a diagram that changes while it is open unless you have already zoomed or panned.
+- 本页读取屏幕上那次对话的 DOM。聊天的代码卡片标记一变，选择器更新之前，本页可能显示空状态。
+- 源码只从聊天已经挂载的内容读取。聊天还没渲染的历史（虚拟化的和折叠的）不包括在内。
+- 引擎是一个 3.5 MB 的分块。每次页面加载后，第一张图出现时下载一次。
+- 全屏视图会在图变化时重新适配，除非你已经缩放或拖动过。
 
-## Project
+## 项目
 
-Maintainer: [Natsubrei](https://github.com/Natsubrei). Questions and bugs go to [Issues](https://github.com/Natsubrei/dsh-mermaid-panel/issues). Vulnerability reports stay off the public issue list; see [SECURITY.md](SECURITY.md).
+维护者是 [Natsubrei](https://github.com/Natsubrei)。问题和缺陷发到 [Issues](https://github.com/Natsubrei/dsh-mermaid-panel/issues)。漏洞报告不要发到公开的问题列表；见 [SECURITY.md](SECURITY.md)。
 
-[Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [License](LICENSE) (MIT)
+[贡献](CONTRIBUTING.md) · [变更记录](CHANGELOG.md) · [行为准则](CODE_OF_CONDUCT.md) · [许可证](LICENSE)（MIT）

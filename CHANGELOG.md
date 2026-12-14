@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- The default README is now Chinese; the English translation is in `README.en.md`.
 - The empty page centers a Mermaid mark above its message, and cards use the interface border. Diagrams narrower than a card are centered instead of hugging the left edge.
 
 ### Fixed
